@@ -1,225 +1,146 @@
- — Système d'arrosage intelligent
 
-**Livrable 1 : Choix de projet et plan de projet**
-
-## Membres de l'équipe
-
-- Dalia Laifa
-- Loic petitpas
+# Livrable 1 — Choix et planification du projet
 
 ## 1. Présentation du projet
 
-### Problématique
+### 1.1 Problématique
 
-L'entretien des plantes nécessite un arrosage régulier et adapté à leurs besoins. Un manque d'eau peut entraîner le dessèchement de la plante, tandis qu'un arrosage excessif peut endommager les racines.
+L'entretien des plantes nécessite un arrosage régulier et adapté 
+à leurs besoins. Un manque d'eau peut entraîner le dessèchement 
+de la plante, tandis qu'un excès d'eau peut endommager ses racines.
 
-Il n'est pas toujours facile de déterminer quand une plante a besoin d'eau.
+### 1.2 Solution proposée
 
-### Solution proposée
+Notre projet consiste à réaliser un système d'arrosage intelligent 
+avec un Arduino Nano ESP32 programmé en MicroPython.
 
-Notre projet consiste à réaliser un **système d'arrosage intelligent** avec un Arduino Nano ESP32 programmé en MicroPython.
+Le système mesure l'humidité du sol et le niveau d'eau du 
+réservoir afin de déterminer si la plante doit être arrosée.
 
-Le système mesurera automatiquement l'humidité de la terre et activera une pompe à eau lorsque celle-ci sera trop sèche.
+L'utilisateur peut également contrôler l'arrosage manuellement 
+à l'aide d'un bouton-poussoir.
 
-Il permettra également de surveiller le niveau d'eau du réservoir et d'afficher l'état de la plante.
+### 1.3 Fonctionnalités
 
-### Fonctionnalités prévues
+- Mesurer l'humidité du sol.
+- Mesurer le niveau d'eau du réservoir.
+- Déterminer si la terre est sèche.
+- Activer automatiquement une pompe à eau.
+- Limiter la durée d'arrosage.
+- Permettre un arrosage manuel.
+- Changer de mode à l'aide d'un bouton.
+- Indiquer l'état du système avec deux DEL.
+- Détecter les erreurs.
+- Empêcher l'arrosage lorsque le niveau d'eau est insuffisant.
 
-- Mesurer l'humidité de la terre à l'aide d'un capteur analogique.
-- Déterminer si la terre est sèche selon un seuil calibré.
-- Activer automatiquement une pompe lorsque la plante a besoin d'eau.
-- Arrêter la pompe après une durée d'arrosage limitée.
-- Vérifier le niveau d'eau du réservoir.
-- Afficher les informations sur un écran OLED.
-- Indiquer l'état du système avec une DEL RGB.
-- Permettre de changer de mode avec un bouton.
-- Détecter certaines erreurs et empêcher un arrosage dangereux.
+## 2. Diagramme fonctionnel
 
-## 2. Modes de fonctionnement
-
-### Mode automatique
-
-L'Arduino surveille l'humidité de la terre.
-
-Lorsque la valeur mesurée indique que la terre est trop sèche, le système vérifie que le réservoir contient de l'eau.
-
-Si toutes les conditions sont respectées, la pompe s'active pendant une courte durée.
-
-Après l'arrosage, le système attend que l'eau se répartisse dans la terre avant de reprendre une décision.
-
-### Mode pause
-
-Le système continue à mesurer l'humidité et à afficher son état, mais la pompe ne peut pas s'activer.
-
-Un bouton permet de passer d'un mode à l'autre.
-
-## 3. Diagramme fonctionnel
-https://github.com/dvlya/Projet-plante/blob/fd084b6d77cb64b75af012452de63a8544c9fca4/Capture%20d%E2%80%99%C3%A9cran%202026-11-18%20093538.png
-
-```text
-       CAPTEUR D'HUMIDITÉ
-           (Analogique)
-                |
-                v
-      +-------------------+
-      |                   |
-      |   Arduino Nano    |
-      |       ESP32       |
-      |                   |
-      +-------------------+
-          ^           ^
-          |           |
-   CAPTEUR NIVEAU   BOUTON
-       D'EAU        DE MODE
-   (Numérique)     (Numérique)
-
-                |
-                v
-      ANALYSE DES DONNÉES
-      - Humidité du sol
-      - Niveau d'eau
-      - Mode sélectionné
-      - Conditions de sécurité
-                |
-                v
-      +-------------------+
-      |     SORTIES       |
-      +-------------------+
-       |       |        |
-       v       v        v
-     POMPE   DEL RGB   OLED
-     À EAU    (PWM)   (I2C)
+```mermaid
+flowchart TD
+    A[Capteur humidité du sol A0] --> D[Arduino Nano ESP32]
+    B[Capteur niveau eau A1] --> D
+    C[Bouton D3] --> D
+    D --> E[DEL verte D5]
+    D --> F[DEL rouge PWM D6]
+    D --> G[Relais D7]
+    G --> H[Pompe à eau]
+    I[Alimentation externe] --> H
 ```
 
-## 4. Matériel prévu
+## 3. Matériel
 
-| Quantité | Composant | Fonction |
+| Quantité | Composant | Utilisation |
 |---|---|---|
 | 1 | Arduino Nano ESP32 | Contrôleur principal |
-| 1 | Capteur d'humidité du sol analogique | Mesurer l'humidité |
-| 1 | Capteur numérique de niveau d'eau | Vérifier le réservoir |
+| 1 | Capteur d'humidité | Mesurer l'humidité du sol |
+| 1 | Capteur de niveau d'eau | Surveiller le réservoir |
+| 1 | Bouton-poussoir | Contrôler les modes |
+| 1 | DEL verte | Indiquer un fonctionnement normal |
+| 1 | DEL rouge | Indiquer le niveau d'eau et les erreurs |
+| 2 | Résistances  | Protéger les DEL |
+| 1 | Module relais | Commander la pompe |
 | 1 | Mini-pompe à eau | Arroser la plante |
-| 1 | Module de commande de pompe | Commander la pompe |
-| 2 | led | afficher l`etat de la pompe(auto/manuel)|
-| 2  |résistances | Indiquer l'état du système |
-| 1 | Écran OLED I2C | Afficher les informations |
-| 1 | Bouton-poussoir | Changer de mode |
-| 1 | Breadboard | Réaliser le circuit |
-| Plusieurs | Fils de connexion | Relier les composants |
-| Selon besoins | Alimentation adaptée | Alimenter le système |
+| 1 | Alimentation externe | Alimenter la pompe |
+| 1 | Breadboard | Réaliser les branchements |
+| Plusieurs | Fils | Connecter les composants |
 
-**Remarque :** Cette liste est préliminaire. Les composants devront être confirmés avec l'inventaire disponible à l'école.
+### 3.1 Composant nouveau
 
-### Composant nouveau
+Le module relais et la pompe à eau constituent les composants 
+nouveaux envisagés dans notre projet.
 
-Nous prévoyons intégrer un écran OLED utilisant le protocole I2C.
+Le relais permet de commander un circuit de puissance à partir 
+d'une sortie numérique de l'Arduino.
 
-Cet écran permettra d'afficher l'humidité de la terre, le mode sélectionné et les messages d'erreur.
+Leur admissibilité comme composant nouveau reste à confirmer 
+avec le professeur.
 
-Son admissibilité comme composant nouveau devra être validée avec le professeur.
+## 4. Attribution des broches
 
-## 5. Attribution préliminaire des broches
+| Composant | Broche Arduino | GPIO | Type |
+|---|---|---|---|
+| Capteur d'humidité | A0 | GPIO1 | Entrée analogique |
+| Capteur de niveau d'eau | A1 | GPIO2 | Entrée analogique |
+| Bouton-poussoir | D3 | GPIO6 | Entrée numérique |
+| DEL verte | D5 | GPIO8 | Sortie numérique |
+| DEL rouge | D6 | GPIO9 | Sortie PWM |
+| Relais | D7 | GPIO10 | Sortie numérique |
 
-| Broche Arduino | Composant | Type |
-|---|---|---|
-| A0 | Capteur d'humidité du sol | Entrée analogique |
-| D2 | Capteur de niveau d'eau | Entrée numérique |
-| D3 | Bouton-poussoir | Entrée numérique |
-| D5 | DEL RGB | Sortie PWM |
-| D6 | Commande de la pompe | Sortie numérique |
-| A4 | OLED — SDA | I2C |
-| A5 | OLED — SCL | I2C |
+Le bouton-poussoir a été accepté par le professeur pour 
+satisfaire l'exigence du capteur numérique.
 
-Les broches sont proposées à titre préliminaire et seront vérifiées lors du montage.
+## 5. Modes de fonctionnement
 
-La pompe sera alimentée par une alimentation adaptée et commandée par un module approprié, sans être branchée directement à une sortie de l'ESP32.
+### 5.1 Mode automatique
 
-## 6. Logique de fonctionnement
+Le système mesure régulièrement l'humidité de la terre.
 
-1. Initialiser les capteurs et les sorties.
-2. Lire l'humidité de la terre.
-3. Lire le niveau d'eau du réservoir.
-4. Vérifier le mode sélectionné.
-5. Si le mode automatique est actif et que la terre est sèche, vérifier les conditions de sécurité.
-6. Activer la pompe pendant une durée limitée si le réservoir contient de l'eau.
-7. Arrêter la pompe et attendre la stabilisation de l'humidité.
-8. Mettre à jour l'affichage OLED et la DEL RGB.
-9. Répéter les mesures sans bloquer les autres tâches.
+Lorsque la terre est sèche, le système vérifie le niveau d'eau 
+du réservoir.
 
-### Calibration
+Si les conditions de sécurité sont respectées, la pompe s'active 
+pendant une durée limitée.
 
-Les mesures du capteur d'humidité seront comparées à des valeurs obtenues dans une terre sèche et une terre humide.
+Après l'arrosage, le système attend que l'eau se répartisse 
+dans la terre avant de recommencer.
 
-Le seuil de déclenchement sera déterminé expérimentalement afin d'éviter un arrosage inutile.
+### 5.2 Mode manuel
 
-Les valeurs exactes seront ajoutées après les premiers tests.
+L'utilisateur peut commander la pompe à l'aide du bouton-poussoir.
 
-## 7. Gestion des erreurs
+Les conditions de sécurité restent actives dans ce mode.
 
-Le système devra prévoir les situations suivantes :
+| Interaction | Action |
+|---|---|
+| Appui court | Changer de mode |
+| Appui long en mode automatique | Aucune commande manuelle |
+| Appui long en mode manuel | Demander l'activation de la pompe |
+| Relâchement du bouton | Arrêter l'arrosage manuel |
+| Durée maximale atteinte | Arrêter la pompe |
+| Bouton maintenu après l'arrêt | Aucun nouvel arrosage |
 
-- **Réservoir vide :** la pompe reste désactivée et un avertissement est affiché.
-- **Mesure d'humidité invalide :** l'arrosage est désactivé.
-- **Temps maximal d'arrosage atteint :** la pompe s'arrête automatiquement.
-- **Composant absent ou défectueux :** le système signale le problème sans interrompre inutilement les autres fonctions.
-
-Les temporisations seront réalisées avec `ticks_ms()` et `ticks_diff()` pour éviter les longues pauses bloquantes.
-
-## 8. Répartition du travail
+## 6. Répartition du travail
 
 ### Dalia Laifa
 
-- Lecture du capteur d'humidité.
-- Calibration des mesures.
-- Programmation de l'arrosage automatique.
+- Programmation du capteur d'humidité.
+- Calibration de l'humidité.
+- Programmation du mode automatique.
 - Gestion des modes de fonctionnement.
-- Participation aux tests.
+- Participation aux tests et à l'intégration.
 
-### Deuxième membre
+### Loic Petitpas
 
-- Lecture du capteur de niveau d'eau.
+- Programmation du capteur de niveau d'eau.
 - Commande de la pompe.
-- Programmation de la DEL RGB.
-- Intégration de l'écran OLED.
-- Participation aux tests.
+- Programmation des DEL.
+- Participation aux tests et au montage.
 
 ### Travail commun
 
-- Montage et vérification du circuit.
-- Intégration des différents composants.
+- Montage du circuit.
+- Intégration des composants.
 - Gestion des erreurs.
-- Tests du système complet.
-- Documentation du projet.
+- Calibration.
+- Documentation.
 - Démonstration finale.
-
-Chaque membre effectuera régulièrement des commits et des push sur GitHub et devra comprendre l'ensemble du programme.
-
-## 9. Planification
-
-| Période | Travail prévu |
-|---|---|
-| 23 au 27 novembre | Choix du projet et plan initial |
-| 30 novembre au 4 décembre | Tests individuels des capteurs et des sorties |
-| 7 au 10 décembre | Intégration, modes, tests et stabilisation |
-| 10 décembre | Remise finale |
-| Semaine du 14 décembre | Examen oral individuel |
-
-## 10. Utilisation de l'intelligence artificielle
-
-ChatGPT a été utilisé pour aider à structurer le projet, préparer le plan initial, proposer un diagramme fonctionnel et organiser la documentation.
-
-Les membres de l'équipe vérifieront les informations, les branchements et le fonctionnement du code avant la remise.
-
-## 11. État d'avancement
-
-- [x] Choix du thème
-- [x] Définition de la problématique
-- [x] Description des fonctionnalités
-- [x] Diagramme fonctionnel préliminaire
-- [x] Liste préliminaire du matériel
-- [x] Attribution préliminaire des broches
-- [x] Répartition initiale du travail
-- [ ] Vérification du matériel disponible
-- [ ] Validation du projet par le professeur
-- [ ] Ajout du deuxième membre et du lien GitHub
-- [ ] Montage et tests des composants
