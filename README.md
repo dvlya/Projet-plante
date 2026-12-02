@@ -409,3 +409,6 @@ non bloquant.
 | Programme principal | Exécuté avec succès sur le matériel |
 
 ---
+## Utilisation de l'IA
+
+Nous avons utilisé ChatGPT pour nous aider à rédiger la documentation du projet et à corriger les erreurs dans notre code MicroPython.
