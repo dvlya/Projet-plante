@@ -1,4 +1,4 @@
-# main.py -- put your code here!from machine import Pin, ADC, PWM
+from machine import Pin, ADC, PWM
 from time import ticks_ms, ticks_diff
  
 # =====================================
