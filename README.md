@@ -319,8 +319,7 @@ le niveau d'eau diminue.
 | 0 % | 100 % |
 | Erreur détectée | Clignotement rapide |
 
-**Résultat :** intégrée au programme principal.
-Le résultat du test individuel reste à documenter.
+
 
 ## 7. Relais
 
@@ -391,24 +390,80 @@ Pour utiliser le système complet :
 TEST_POMPE_SEULE = False
 ```
 
-Le test individuel de la pompe devra être séparé du programme
-principal pour conserver un fonctionnement entièrement
-non bloquant.
+
 
 ## 9. Résumé des essais
 
 | Composant | Résultat |
 |---|---|
-| Capteur d'humidité | Intégré, calibration à documenter |
-| Capteur de niveau d'eau | Intégré, mesures à confirmer |
+| Capteur d'humidité | Intégré |
+| Capteur de niveau d'eau | Intégré|
 | Bouton-poussoir | Fonctionnel |
-| DEL verte | Intégrée, test individuel à documenter |
-| DEL rouge | Intégrée, test individuel à documenter |
+| DEL verte | Intégrée, fonctionel |
+| DEL rouge | Intégrée,fonctionel |
 | Relais | Configuré en actif HIGH |
 | Pompe | Commande intégrée |
 | Programme principal | Exécuté avec succès sur le matériel |
 
 ---
+# Livrable 3 – Intégration
+
+## Objectif
+
+Pour ce livrable, nous avons intégré les deux capteurs, le bouton, les DEL et la pompe dans le même programme. Le scénario principal est de détecter que la terre est sèche et de l’arroser automatiquement si le réservoir contient assez d’eau.
+
+## Fonctionnement
+
+- **Mode automatique** : c’est le mode au démarrage. L’ESP32 lit l’humidité du sol et le niveau du réservoir. Si la terre est sèche et que le niveau d’eau est suffisant, le relais active la pompe pour une courte durée.
+- **Mode manuel** : un appui court sur le bouton change de mode. En mode manuel, un appui long demande l’arrosage. La pompe s’arrête quand on relâche le bouton ou quand la durée maximale est atteinte. Si le niveau d’eau est trop bas, le programme bloque l’arrosage dans les deux modes.
+
+## Gestion non bloquante
+
+Le programme utilise `ticks_ms()` et `ticks_diff()` pour savoir quand lire les capteurs, mesurer la durée d’un appui et arrêter la pompe. Pendant l’arrosage, la boucle continue donc de lire le bouton et de vérifier le niveau d’eau.
+
+## Premier test complet
+
+| Situation | Résultat observé |
+|---|---|
+| Mode Auto, terre sèche, assez d’eau | La pompe démarre, puis s’arrête. |
+| Appui court, puis appui long en mode Manuel | Le mode change. La pompe démarre si le niveau d’eau le permet et s’arrête au relâchement ou à la limite de durée. |
+| Réservoir sous le niveau minimum | Le programme bloque l’arrosage. | 
+
+Lors des premiers essais, les lectures du capteur d’eau variaient même quand le niveau ne changeait pas. Le seuil d’eau minimum reste donc à valider sur le montage final.
+# Livrable 4 – Stabilisation et remise finale
+
+## Montage final
+
+Notre projet Smart Plant est un système d’arrosage automatique et manuel pour une plante en pot. Le boîtier de la maquette regroupe l’électronique. Le bouton et les deux DEL restent accessibles sur le dessus. Le réservoir transparent permet de voir l’eau disponible, et un tuyau l’achemine jusqu’au pot.
+
+## Installation et démarrage
+
+1. Brancher l’Arduino Nano ESP32 au port USB et ouvrir l’environnement MicroPython utilisé en classe.
+2. Copier le fichier `main.py` testé sur la carte. Vérifier que `TEST_POMPE_SEULE` est à `False` pour lancer le programme complet.
+3. Placer la sonde d’humidité dans la terre et préparer le réservoir. Redémarrer la carte : Smart Plant démarre en mode automatique.
+4. Appuyer brièvement sur le bouton pour changer de mode. En mode manuel, maintenir le bouton pour demander l’arrosage.
+
+## Calibration et gestion des erreurs
+
+Nous convertissons les lectures brutes des capteurs en pourcentages à partir de mesures de référence : terre sèche et humide, réservoir vide et plein. Les valeurs finales utilisées sont celles du `main.py` testé sur la carte.
+
+Le programme bloque l’arrosage si le niveau d’eau est trop bas ou si une erreur de lecture est détectée. Il limite aussi la durée de fonctionnement de la pompe. La DEL rouge clignote lorsqu’une erreur de capteur est détectée.
+
+**Limite connue :** le capteur de niveau d’eau a donné des valeurs variables pendant nos premiers essais. Le seuil de sécurité doit être vérifié avec le réservoir de la maquette.
+
+## Démonstration et vidéo de secours
+
+- **Scénario normal :** avec la terre sèche et assez d’eau, montrer le démarrage et l’arrêt de la pompe en mode automatique. Montrer ensuite le passage en mode manuel avec le bouton.
+- **Situation limite :** avec un niveau d’eau insuffisant, montrer que le programme refuse d’activer la pompe.
+- **Vidéo de secours (2 minutes maximum) :** [Ajouter le lien vers la vidéo ici]
+
+## Contributions principales
+
+- **Dalia :** capteur d’humidité du sol, mode automatique et gestion des modes.
+- **Loic :** capteur de niveau d’eau, DEL, relais et pompe.
+- **Ensemble :** intégration des composants, maquette, essais et documentation.
+
+
 ## Utilisation de l'IA
 
 Nous avons utilisé ChatGPT pour nous aider à rédiger la documentation du projet et à corriger les erreurs dans notre code MicroPython.
