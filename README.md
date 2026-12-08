@@ -451,12 +451,6 @@ Le programme bloque l’arrosage si le niveau d’eau est trop bas ou si une err
 
 **Limite connue :** le capteur de niveau d’eau a donné des valeurs variables pendant nos premiers essais. Le seuil de sécurité doit être vérifié avec le réservoir de la maquette.
 
-## Démonstration et vidéo de secours
-
-- **Scénario normal :** avec la terre sèche et assez d’eau, montrer le démarrage et l’arrêt de la pompe en mode automatique. Montrer ensuite le passage en mode manuel avec le bouton.
-- **Situation limite :** avec un niveau d’eau insuffisant, montrer que le programme refuse d’activer la pompe.
-- **Vidéo de secours (2 minutes maximum) :** [Ajouter le lien vers la vidéo ici]
-
 ## Contributions principales
 
 - **Dalia :** capteur d’humidité du sol, mode automatique et gestion des modes.
